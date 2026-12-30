@@ -1,0 +1,2139 @@
+{
+    "type": "MySQLNotebook",
+    "version": "1.0",
+    "caption": "DB Notebook 1",
+    "content": "\\about\n-- Create database\nCREATE DATABASE employee_attrition;\n\n-- Select database\nUSE employee_attrition;\n\n-- Create employee table\nCREATE TABLE employees (\n    employee_id INT PRIMARY KEY,\n    age INT,\n    department VARCHAR(50),\n    monthly_income DECIMAL(10,2),\n    attrition VARCHAR(10)\n);  \n\n-- Show tables\nSHOW TABLES;\nUSE employee_attrition_db;\nSHOW TABLES; \nUSE employee_attrition_db;\n\nCREATE TABLE employees (\n    EmployeeNumber INT PRIMARY KEY,\n    Age INT,\n    Gender VARCHAR(20),\n    MaritalStatus VARCHAR(30),\n    Education INT,\n    EducationField VARCHAR(100),\n    DistanceFromHome INT\n);\nSHOW TABLES;\nCREATE TABLE job_details (\n    EmployeeNumber INT PRIMARY KEY,\n    Department VARCHAR(100),\n    JobRole VARCHAR(100),\n    BusinessTravel VARCHAR(50),\n    JobLevel INT,\n    MonthlyIncome INT,\n    DailyRate INT,\n    HourlyRate INT,\n    MonthlyRate INT,\n    NumCompaniesWorked INT,\n    TotalWorkingYears INT,\n    YearsAtCompany INT,\n    YearsInCurrentRole INT,\n    YearsSinceLastPromotion INT,\n    YearsWithCurrManager INT,\n    StockOptionLevel INT,\n    PercentSalaryHike INT,\n    TrainingTimesLastYear INT,\n\n    FOREIGN KEY (EmployeeNumber)\n    REFERENCES employees(EmployeeNumber)\n);\nCREATE TABLE work_environment (\n    EmployeeNumber INT PRIMARY KEY,\n    OverTime VARCHAR(10),\n    JobInvolvement INT,\n    JobSatisfaction INT,\n    EnvironmentSatisfaction INT,\n    RelationshipSatisfaction INT,\n    WorkLifeBalance INT,\n    PerformanceRating INT,\n\n    FOREIGN KEY (EmployeeNumber)\n    REFERENCES employees(EmployeeNumber)\n);\nCREATE TABLE attrition_status (\n    EmployeeNumber INT PRIMARY KEY,\n    Attrition VARCHAR(10),\n\n    FOREIGN KEY (EmployeeNumber)\n    REFERENCES employees(EmployeeNumber)\n);\nSHOW TABLES;\nUSE employee_attrition_db;\n\nSELECT COUNT(*) FROM employees;\n\nSELECT COUNT(*) FROM job_details;\n\nSELECT COUNT(*) FROM work_environment;\n\nSELECT COUNT(*) FROM attrition_status;\nSELECT\n    e.EmployeeNumber,\n    e.Age,\n    e.Gender,\n    j.Department,\n    j.MonthlyIncome,\n    w.OverTime,\n    w.JobSatisfaction,\n    a.Attrition\nFROM employees e\nJOIN job_details j\n    ON e.EmployeeNumber = j.EmployeeNumber\nJOIN work_environment w\n    ON e.EmployeeNumber = w.EmployeeNumber\nJOIN attrition_status a\n    ON e.EmployeeNumber = a.EmployeeNumber\nLIMIT 10;\n\n\n\nSELECT\n    COUNT(*) AS total_employees,\n    SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS employees_left,\n    SUM(CASE WHEN Attrition = 'No' THEN 1 ELSE 0 END) AS employees_stayed,\n    ROUND(\n        SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END)\n        * 100.0 / COUNT(*), 2\n    ) AS attrition_rate\nFROM attrition_status;\n\n\nSELECT\n    j.Department,\n    COUNT(*) AS total_employees,\n    SUM(CASE WHEN a.Attrition = 'Yes' THEN 1 ELSE 0 END) AS employees_left,\n    ROUND(\n        SUM(CASE WHEN a.Attrition = 'Yes' THEN 1 ELSE 0 END)\n        * 100.0 / COUNT(*), 2\n    ) AS attrition_rate\nFROM job_details j\nJOIN attrition_status a\n    ON j.EmployeeNumber = a.EmployeeNumber\nGROUP BY j.Department\nORDER BY attrition_rate DESC;\nSELECT\n    w.OverTime,\n    COUNT(*) AS total_employees,\n\n    SUM(\n        CASE\n            WHEN a.Attrition = 'Yes' THEN 1\n            ELSE 0\n        END\n    ) AS employees_left,\n\n    ROUND(\n        SUM(\n            CASE\n                WHEN a.Attrition = 'Yes' THEN 1\n                ELSE 0\n            END\n        ) * 100.0 / COUNT(*),\n        2\n    ) AS attrition_rate\n\nFROM work_environment w\n\nJOIN attrition_status a\n    ON w.EmployeeNumber = a.EmployeeNumber\n\nGROUP BY w.OverTime\nORDER BY attrition_rate DESC;\n\nSELECT\n    w.OverTime,\n    COUNT(*) AS total_employees,\n    SUM(a.Attrition = 'Yes') AS employees_left,\n    ROUND(\n        SUM(a.Attrition = 'Yes') * 100.0 / COUNT(*),\n        2\n    ) AS attrition_rate\nFROM work_environment w\nJOIN attrition_status a\n    ON w.EmployeeNumber = a.EmployeeNumber\nGROUP BY w.OverTime\nORDER BY attrition_rate DESC;\nSELECT \na.Attrition,\nCOUNT(*) AS totle_employees,\nROUND(AVG(j.MonthlyIncome), 2) AS average_income,\nMIN(j.MonthlyIncome) AS minimum_income,\nMAX(j.MonthlyIncome) AS maximun_income\nFrom job_details j\nJOIN attrition_status a \nON j.EmployeeNumber = a.EmployeeNumber\nGROUP BY a.Attrition;\n\nSELECT\n    j.JobRole,\n    COUNT(*) AS total_employees,\n\n    SUM(\n        CASE\n            WHEN a.Attrition = 'Yes' THEN 1\n            ELSE 0\n        END\n    ) AS employees_left,\n\n    ROUND(\n        SUM(\n            CASE\n                WHEN a.Attrition = 'Yes' THEN 1\n                ELSE 0\n            END\n        ) * 100.0 / COUNT(*),\n        2\n    ) AS attrition_rate\n\nFROM job_details j\n\nJOIN attrition_status a\n    ON j.EmployeeNumber = a.EmployeeNumber\n\nGROUP BY j.JobRole\n\nORDER BY attrition_rate DESC;\n\nSELECT \nj.jobRole,\nCOUNT(*) AS totle_employees,\nSUM(a.Attrition = 'Yes') AS employee_left\nFROM job_details j\nJOIN attrition_status a\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+    "options": {
+        "tabSize": 4,
+        "insertSpaces": true,
+        "indentSize": 4,
+        "defaultEOL": "CRLF",
+        "trimAutoWhitespace": true
+    },
+    "viewState": {
+        "cursorState": [
+            {
+                "inSelectionMode": false,
+                "selectionStart": {
+                    "lineNumber": 219,
+                    "column": 1
+                },
+                "position": {
+                    "lineNumber": 219,
+                    "column": 1
+                }
+            }
+        ],
+        "viewState": {
+            "scrollLeft": 0,
+            "firstPosition": {
+                "lineNumber": 212,
+                "column": 1
+            },
+            "firstPositionDeltaTop": 338
+        },
+        "contributionsState": {
+            "editor.contrib.folding": {},
+            "editor.contrib.wordHighlighter": false
+        }
+    },
+    "contexts": [
+        {
+            "state": {
+                "start": 1,
+                "end": 1,
+                "language": "mysql",
+                "result": {
+                    "type": "text",
+                    "text": [
+                        {
+                            "type": 2,
+                            "content": "Welcome to the DB Notebook.\n\nUse DB Notebooks to explore MySQL data with executable SQL, JavaScript, and TypeScript code blocks.\n\n* Press Ctrl+Enter to execute or re-execute the selected code block.\n* Use Up and Down keys to move between code blocks.\n* Use Ctrl+Up and Ctrl+Down to navigate through the command history.\n\n* Execute \\sql to switch to SQL, \\js to JavaScript and \\ts to TypeScript mode.\n* Execute \\help or \\? for help;",
+                            "language": "ansi"
+                        }
+                    ]
+                },
+                "currentHeight": 207.1875,
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 6
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 2,
+                "end": 18,
+                "language": "mysql",
+                "result": {
+                    "type": "text",
+                    "text": [
+                        {
+                            "type": 0,
+                            "index": 0,
+                            "content": "MySQL Error (1007): Can't create database 'employee_attrition'; database exists",
+                            "language": "ansi"
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": ""
+                    }
+                },
+                "currentHeight": 28,
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 54
+                        },
+                        "contentStart": 19,
+                        "state": 0
+                    },
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 54,
+                            "length": 44
+                        },
+                        "contentStart": 75,
+                        "state": 0
+                    },
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 98,
+                            "length": 188
+                        },
+                        "contentStart": 125,
+                        "state": 0
+                    },
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 286,
+                            "length": 31
+                        },
+                        "contentStart": 305,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 19,
+                "end": 20,
+                "language": "mysql",
+                "result": {
+                    "type": "resultIds",
+                    "list": [
+                        "ffd2074c-30c6-4561-8186-0e8314f79181",
+                        "dfaa4dc2-f61b-4001-88ae-a282f5ade880"
+                    ]
+                },
+                "currentHeight": 173,
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 26
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    },
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 26,
+                            "length": 13
+                        },
+                        "contentStart": 27,
+                        "state": 0
+                    },
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 39,
+                            "length": 1
+                        },
+                        "contentStart": 38,
+                        "state": 3
+                    }
+                ]
+            },
+            "data": [
+                {
+                    "tabId": "56729afd-d153-42a3-b408-ab876ff06ab5",
+                    "resultId": "ffd2074c-30c6-4561-8186-0e8314f79181",
+                    "rows": [
+                        {
+                            "0": "attrition_status"
+                        },
+                        {
+                            "0": "employees"
+                        },
+                        {
+                            "0": "job_details"
+                        },
+                        {
+                            "0": "work_environment"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "title": "Tables_in_employee_attrition_db",
+                            "field": "0",
+                            "dataType": {
+                                "type": 17,
+                                "characterMaximumLength": 65535,
+                                "flags": [
+                                    "BINARY",
+                                    "ASCII",
+                                    "UNICODE"
+                                ],
+                                "needsQuotes": true,
+                                "parameterFormatType": "OneOrZero"
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": "OK, 4 records retrieved in 5.646ms"
+                    },
+                    "totalRowCount": 4,
+                    "hasMoreRows": false,
+                    "currentPage": 0,
+                    "index": 1,
+                    "sql": "\nSHOW TABLES",
+                    "updatable": false
+                },
+                {
+                    "tabId": "56729afd-d153-42a3-b408-ab876ff06ab5",
+                    "resultId": "dfaa4dc2-f61b-4001-88ae-a282f5ade880",
+                    "rows": [],
+                    "columns": [
+                        {
+                            "title": "*",
+                            "field": "0",
+                            "dataType": {
+                                "type": 0
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": "OK, 0 records retrieved in 2.36ms"
+                    },
+                    "totalRowCount": 0,
+                    "hasMoreRows": false,
+                    "currentPage": 0,
+                    "index": 0,
+                    "sql": "USE employee_attrition_db",
+                    "updatable": false
+                }
+            ]
+        },
+        {
+            "state": {
+                "start": 21,
+                "end": 31,
+                "language": "mysql",
+                "result": {
+                    "type": "text",
+                    "text": [
+                        {
+                            "type": 2,
+                            "index": 0,
+                            "resultId": "2cc3a41c-beff-49ff-f573-958ce8d48e30",
+                            "content": "OK, 0 records retrieved in 0.477ms"
+                        },
+                        {
+                            "type": 0,
+                            "index": 1,
+                            "content": "MySQL Error (1050): Table 'employees' already exists",
+                            "language": "ansi"
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": ""
+                    }
+                },
+                "currentHeight": 28,
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 26
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    },
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 26,
+                            "length": 210
+                        },
+                        "contentStart": 28,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 32,
+                "end": 32,
+                "language": "mysql",
+                "result": {
+                    "type": "resultIds",
+                    "list": [
+                        "ad71e38e-1910-4cf8-cbbd-38860a99b700"
+                    ]
+                },
+                "currentHeight": 352,
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 12
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": [
+                {
+                    "tabId": "56729afd-d153-42a3-b408-ab876ff06ab5",
+                    "resultId": "ad71e38e-1910-4cf8-cbbd-38860a99b700",
+                    "rows": [
+                        {
+                            "0": "attrition_status"
+                        },
+                        {
+                            "0": "employees"
+                        },
+                        {
+                            "0": "job_details"
+                        },
+                        {
+                            "0": "work_environment"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "title": "Tables_in_employee_attrition_db",
+                            "field": "0",
+                            "dataType": {
+                                "type": 17,
+                                "characterMaximumLength": 65535,
+                                "flags": [
+                                    "BINARY",
+                                    "ASCII",
+                                    "UNICODE"
+                                ],
+                                "needsQuotes": true,
+                                "parameterFormatType": "OneOrZero"
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": "OK, 4 records retrieved in 2.291ms"
+                    },
+                    "totalRowCount": 4,
+                    "hasMoreRows": false,
+                    "currentPage": 0,
+                    "index": 0,
+                    "sql": "SHOW TABLES",
+                    "updatable": false
+                }
+            ]
+        },
+        {
+            "state": {
+                "start": 33,
+                "end": 55,
+                "language": "mysql",
+                "result": {
+                    "type": "text",
+                    "text": [
+                        {
+                            "type": 0,
+                            "index": 0,
+                            "content": "MySQL Error (1050): Table 'job_details' already exists",
+                            "language": "ansi"
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": ""
+                    }
+                },
+                "currentHeight": 28,
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 582
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 56,
+                "end": 68,
+                "language": "mysql",
+                "result": {
+                    "type": "text",
+                    "text": [
+                        {
+                            "type": 0,
+                            "index": 0,
+                            "content": "MySQL Error (1050): Table 'work_environment' already exists",
+                            "language": "ansi"
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": ""
+                    }
+                },
+                "currentHeight": 28,
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 339
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 69,
+                "end": 75,
+                "language": "mysql",
+                "result": {
+                    "type": "text",
+                    "text": [
+                        {
+                            "type": 0,
+                            "index": 0,
+                            "content": "MySQL Error (1050): Table 'attrition_status' already exists",
+                            "language": "ansi"
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": ""
+                    }
+                },
+                "currentHeight": 28,
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 172
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 76,
+                "end": 76,
+                "language": "mysql",
+                "result": {
+                    "type": "resultIds",
+                    "list": [
+                        "10395b4f-d6ef-46e9-dce5-7f9a4eff38f7"
+                    ]
+                },
+                "currentHeight": 352,
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 12
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": [
+                {
+                    "tabId": "56729afd-d153-42a3-b408-ab876ff06ab5",
+                    "resultId": "10395b4f-d6ef-46e9-dce5-7f9a4eff38f7",
+                    "rows": [
+                        {
+                            "0": "attrition_status"
+                        },
+                        {
+                            "0": "employees"
+                        },
+                        {
+                            "0": "job_details"
+                        },
+                        {
+                            "0": "work_environment"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "title": "Tables_in_employee_attrition_db",
+                            "field": "0",
+                            "dataType": {
+                                "type": 17,
+                                "characterMaximumLength": 65535,
+                                "flags": [
+                                    "BINARY",
+                                    "ASCII",
+                                    "UNICODE"
+                                ],
+                                "needsQuotes": true,
+                                "parameterFormatType": "OneOrZero"
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": "OK, 4 records retrieved in 1.678ms"
+                    },
+                    "totalRowCount": 4,
+                    "hasMoreRows": false,
+                    "currentPage": 0,
+                    "index": 0,
+                    "sql": "SHOW TABLES",
+                    "updatable": false
+                }
+            ]
+        },
+        {
+            "state": {
+                "start": 77,
+                "end": 85,
+                "language": "mysql",
+                "result": {
+                    "type": "resultIds",
+                    "list": [
+                        "a2b35e2d-9d39-4c9f-c55f-a3bdaa088b00",
+                        "2b0b7186-4c5b-46de-f95b-053e8f9f4994",
+                        "a4867c1d-6d63-45e6-810e-dbf0c272271e",
+                        "aaccae0c-a999-4a6d-91a6-c9ee68983a81",
+                        "b2a777f0-70a7-4f83-85d5-ac1d52410514"
+                    ]
+                },
+                "currentHeight": 107,
+                "currentSet": 0,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 26
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    },
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 26,
+                            "length": 33
+                        },
+                        "contentStart": 28,
+                        "state": 0
+                    },
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 59,
+                            "length": 35
+                        },
+                        "contentStart": 61,
+                        "state": 0
+                    },
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 94,
+                            "length": 40
+                        },
+                        "contentStart": 96,
+                        "state": 0
+                    },
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 134,
+                            "length": 40
+                        },
+                        "contentStart": 136,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": [
+                {
+                    "tabId": "56729afd-d153-42a3-b408-ab876ff06ab5",
+                    "resultId": "a2b35e2d-9d39-4c9f-c55f-a3bdaa088b00",
+                    "rows": [
+                        {
+                            "0": 1470
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "title": "COUNT(*)",
+                            "field": "0",
+                            "dataType": {
+                                "type": 4,
+                                "flags": [
+                                    "SIGNED",
+                                    "ZEROFILL"
+                                ],
+                                "numericPrecision": 10,
+                                "parameterFormatType": "OneOrZero",
+                                "synonyms": [
+                                    "INTEGER",
+                                    "INT4"
+                                ]
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": "OK, 1 record retrieved in 18.177ms"
+                    },
+                    "totalRowCount": 1,
+                    "hasMoreRows": false,
+                    "currentPage": 0,
+                    "index": 1,
+                    "sql": "\n\nSELECT COUNT(*) FROM employees",
+                    "updatable": false,
+                    "fullTableName": ""
+                },
+                {
+                    "tabId": "56729afd-d153-42a3-b408-ab876ff06ab5",
+                    "resultId": "2b0b7186-4c5b-46de-f95b-053e8f9f4994",
+                    "rows": [
+                        {
+                            "0": 1470
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "title": "COUNT(*)",
+                            "field": "0",
+                            "dataType": {
+                                "type": 4,
+                                "flags": [
+                                    "SIGNED",
+                                    "ZEROFILL"
+                                ],
+                                "numericPrecision": 10,
+                                "parameterFormatType": "OneOrZero",
+                                "synonyms": [
+                                    "INTEGER",
+                                    "INT4"
+                                ]
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": "OK, 1 record retrieved in 7.699ms"
+                    },
+                    "totalRowCount": 1,
+                    "hasMoreRows": false,
+                    "currentPage": 0,
+                    "index": 2,
+                    "sql": "\n\nSELECT COUNT(*) FROM job_details",
+                    "updatable": false,
+                    "fullTableName": ""
+                },
+                {
+                    "tabId": "56729afd-d153-42a3-b408-ab876ff06ab5",
+                    "resultId": "a4867c1d-6d63-45e6-810e-dbf0c272271e",
+                    "rows": [
+                        {
+                            "0": 1470
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "title": "COUNT(*)",
+                            "field": "0",
+                            "dataType": {
+                                "type": 4,
+                                "flags": [
+                                    "SIGNED",
+                                    "ZEROFILL"
+                                ],
+                                "numericPrecision": 10,
+                                "parameterFormatType": "OneOrZero",
+                                "synonyms": [
+                                    "INTEGER",
+                                    "INT4"
+                                ]
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": "OK, 1 record retrieved in 2.943ms"
+                    },
+                    "totalRowCount": 1,
+                    "hasMoreRows": false,
+                    "currentPage": 0,
+                    "index": 3,
+                    "sql": "\n\nSELECT COUNT(*) FROM work_environment",
+                    "updatable": false,
+                    "fullTableName": ""
+                },
+                {
+                    "tabId": "56729afd-d153-42a3-b408-ab876ff06ab5",
+                    "resultId": "aaccae0c-a999-4a6d-91a6-c9ee68983a81",
+                    "rows": [
+                        {
+                            "0": 1470
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "title": "COUNT(*)",
+                            "field": "0",
+                            "dataType": {
+                                "type": 4,
+                                "flags": [
+                                    "SIGNED",
+                                    "ZEROFILL"
+                                ],
+                                "numericPrecision": 10,
+                                "parameterFormatType": "OneOrZero",
+                                "synonyms": [
+                                    "INTEGER",
+                                    "INT4"
+                                ]
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": "OK, 1 record retrieved in 5.809ms"
+                    },
+                    "totalRowCount": 1,
+                    "hasMoreRows": false,
+                    "currentPage": 0,
+                    "index": 4,
+                    "sql": "\n\nSELECT COUNT(*) FROM attrition_status",
+                    "updatable": false,
+                    "fullTableName": ""
+                },
+                {
+                    "tabId": "56729afd-d153-42a3-b408-ab876ff06ab5",
+                    "resultId": "b2a777f0-70a7-4f83-85d5-ac1d52410514",
+                    "rows": [],
+                    "columns": [
+                        {
+                            "title": "*",
+                            "field": "0",
+                            "dataType": {
+                                "type": 0
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": "OK, 0 records retrieved in 0.529ms"
+                    },
+                    "totalRowCount": 0,
+                    "hasMoreRows": false,
+                    "currentPage": 0,
+                    "index": 0,
+                    "sql": "USE employee_attrition_db",
+                    "updatable": false
+                }
+            ]
+        },
+        {
+            "state": {
+                "start": 86,
+                "end": 102,
+                "language": "mysql",
+                "result": {
+                    "type": "resultIds",
+                    "list": [
+                        "696b6573-37a5-4a89-e426-ec2668a4e94e"
+                    ]
+                },
+                "currentHeight": 352,
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 370
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": [
+                {
+                    "tabId": "56729afd-d153-42a3-b408-ab876ff06ab5",
+                    "resultId": "696b6573-37a5-4a89-e426-ec2668a4e94e",
+                    "rows": [
+                        {
+                            "0": 1,
+                            "1": 41,
+                            "2": "Female",
+                            "3": "Sales",
+                            "4": 5993,
+                            "5": "Yes",
+                            "6": 4,
+                            "7": "Yes"
+                        },
+                        {
+                            "0": 2,
+                            "1": 49,
+                            "2": "Male",
+                            "3": "Research & Development",
+                            "4": 5130,
+                            "5": "No",
+                            "6": 2,
+                            "7": "No"
+                        },
+                        {
+                            "0": 4,
+                            "1": 37,
+                            "2": "Male",
+                            "3": "Research & Development",
+                            "4": 2090,
+                            "5": "Yes",
+                            "6": 3,
+                            "7": "Yes"
+                        },
+                        {
+                            "0": 5,
+                            "1": 33,
+                            "2": "Female",
+                            "3": "Research & Development",
+                            "4": 2909,
+                            "5": "Yes",
+                            "6": 3,
+                            "7": "No"
+                        },
+                        {
+                            "0": 7,
+                            "1": 27,
+                            "2": "Male",
+                            "3": "Research & Development",
+                            "4": 3468,
+                            "5": "No",
+                            "6": 2,
+                            "7": "No"
+                        },
+                        {
+                            "0": 8,
+                            "1": 32,
+                            "2": "Male",
+                            "3": "Research & Development",
+                            "4": 3068,
+                            "5": "No",
+                            "6": 4,
+                            "7": "No"
+                        },
+                        {
+                            "0": 10,
+                            "1": 59,
+                            "2": "Female",
+                            "3": "Research & Development",
+                            "4": 2670,
+                            "5": "Yes",
+                            "6": 1,
+                            "7": "No"
+                        },
+                        {
+                            "0": 11,
+                            "1": 30,
+                            "2": "Male",
+                            "3": "Research & Development",
+                            "4": 2693,
+                            "5": "No",
+                            "6": 3,
+                            "7": "No"
+                        },
+                        {
+                            "0": 12,
+                            "1": 38,
+                            "2": "Male",
+                            "3": "Research & Development",
+                            "4": 9526,
+                            "5": "No",
+                            "6": 3,
+                            "7": "No"
+                        },
+                        {
+                            "0": 13,
+                            "1": 36,
+                            "2": "Male",
+                            "3": "Research & Development",
+                            "4": 5237,
+                            "5": "No",
+                            "6": 3,
+                            "7": "No"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "title": "EmployeeNumber",
+                            "field": "0",
+                            "dataType": {
+                                "type": 4,
+                                "flags": [
+                                    "SIGNED",
+                                    "ZEROFILL"
+                                ],
+                                "numericPrecision": 10,
+                                "parameterFormatType": "OneOrZero",
+                                "synonyms": [
+                                    "INTEGER",
+                                    "INT4"
+                                ]
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        },
+                        {
+                            "title": "Age",
+                            "field": "1",
+                            "dataType": {
+                                "type": 4,
+                                "flags": [
+                                    "SIGNED",
+                                    "ZEROFILL"
+                                ],
+                                "numericPrecision": 10,
+                                "parameterFormatType": "OneOrZero",
+                                "synonyms": [
+                                    "INTEGER",
+                                    "INT4"
+                                ]
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        },
+                        {
+                            "title": "Gender",
+                            "field": "2",
+                            "dataType": {
+                                "type": 17,
+                                "characterMaximumLength": 65535,
+                                "flags": [
+                                    "BINARY",
+                                    "ASCII",
+                                    "UNICODE"
+                                ],
+                                "needsQuotes": true,
+                                "parameterFormatType": "OneOrZero"
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        },
+                        {
+                            "title": "Department",
+                            "field": "3",
+                            "dataType": {
+                                "type": 17,
+                                "characterMaximumLength": 65535,
+                                "flags": [
+                                    "BINARY",
+                                    "ASCII",
+                                    "UNICODE"
+                                ],
+                                "needsQuotes": true,
+                                "parameterFormatType": "OneOrZero"
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        },
+                        {
+                            "title": "MonthlyIncome",
+                            "field": "4",
+                            "dataType": {
+                                "type": 4,
+                                "flags": [
+                                    "SIGNED",
+                                    "ZEROFILL"
+                                ],
+                                "numericPrecision": 10,
+                                "parameterFormatType": "OneOrZero",
+                                "synonyms": [
+                                    "INTEGER",
+                                    "INT4"
+                                ]
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        },
+                        {
+                            "title": "OverTime",
+                            "field": "5",
+                            "dataType": {
+                                "type": 17,
+                                "characterMaximumLength": 65535,
+                                "flags": [
+                                    "BINARY",
+                                    "ASCII",
+                                    "UNICODE"
+                                ],
+                                "needsQuotes": true,
+                                "parameterFormatType": "OneOrZero"
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        },
+                        {
+                            "title": "JobSatisfaction",
+                            "field": "6",
+                            "dataType": {
+                                "type": 4,
+                                "flags": [
+                                    "SIGNED",
+                                    "ZEROFILL"
+                                ],
+                                "numericPrecision": 10,
+                                "parameterFormatType": "OneOrZero",
+                                "synonyms": [
+                                    "INTEGER",
+                                    "INT4"
+                                ]
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        },
+                        {
+                            "title": "Attrition",
+                            "field": "7",
+                            "dataType": {
+                                "type": 17,
+                                "characterMaximumLength": 65535,
+                                "flags": [
+                                    "BINARY",
+                                    "ASCII",
+                                    "UNICODE"
+                                ],
+                                "needsQuotes": true,
+                                "parameterFormatType": "OneOrZero"
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": "OK, 10 records retrieved in 0.862ms"
+                    },
+                    "totalRowCount": 10,
+                    "hasMoreRows": false,
+                    "currentPage": 0,
+                    "index": 0,
+                    "sql": "SELECT\n    e.EmployeeNumber,\n    e.Age,\n    e.Gender,\n    j.Department,\n    j.MonthlyIncome,\n    w.OverTime,\n    w.JobSatisfaction,\n    a.Attrition\nFROM employees e\nJOIN job_details j\n    ON e.EmployeeNumber = j.EmployeeNumber\nJOIN work_environment w\n    ON e.EmployeeNumber = w.EmployeeNumber\nJOIN attrition_status a\n    ON e.EmployeeNumber = a.EmployeeNumber\nLIMIT 10",
+                    "updatable": false,
+                    "fullTableName": ""
+                }
+            ]
+        },
+        {
+            "state": {
+                "start": 103,
+                "end": 103,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 104,
+                "end": 104,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 105,
+                "end": 105,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 106,
+                "end": 114,
+                "language": "mysql",
+                "result": {
+                    "type": "resultIds",
+                    "list": [
+                        "3ea23126-4753-4686-c1f5-3b727b277e60"
+                    ]
+                },
+                "currentHeight": 352,
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 335
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": [
+                {
+                    "tabId": "56729afd-d153-42a3-b408-ab876ff06ab5",
+                    "resultId": "3ea23126-4753-4686-c1f5-3b727b277e60",
+                    "rows": [
+                        {
+                            "0": 1470,
+                            "1": "237",
+                            "2": "1233",
+                            "3": "16.12"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "title": "total_employees",
+                            "field": "0",
+                            "dataType": {
+                                "type": 4,
+                                "flags": [
+                                    "SIGNED",
+                                    "ZEROFILL"
+                                ],
+                                "numericPrecision": 10,
+                                "parameterFormatType": "OneOrZero",
+                                "synonyms": [
+                                    "INTEGER",
+                                    "INT4"
+                                ]
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        },
+                        {
+                            "title": "employees_left",
+                            "field": "1",
+                            "dataType": {
+                                "type": 10,
+                                "flags": [
+                                    "UNSIGNED",
+                                    "ZEROFILL"
+                                ],
+                                "numericPrecision": 65,
+                                "numericScale": 30,
+                                "parameterFormatType": "TwoOrOneOrZero",
+                                "synonyms": [
+                                    "FIXED",
+                                    "NUMERIC",
+                                    "DEC"
+                                ]
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        },
+                        {
+                            "title": "employees_stayed",
+                            "field": "2",
+                            "dataType": {
+                                "type": 10,
+                                "flags": [
+                                    "UNSIGNED",
+                                    "ZEROFILL"
+                                ],
+                                "numericPrecision": 65,
+                                "numericScale": 30,
+                                "parameterFormatType": "TwoOrOneOrZero",
+                                "synonyms": [
+                                    "FIXED",
+                                    "NUMERIC",
+                                    "DEC"
+                                ]
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        },
+                        {
+                            "title": "attrition_rate",
+                            "field": "3",
+                            "dataType": {
+                                "type": 10,
+                                "flags": [
+                                    "UNSIGNED",
+                                    "ZEROFILL"
+                                ],
+                                "numericPrecision": 65,
+                                "numericScale": 30,
+                                "parameterFormatType": "TwoOrOneOrZero",
+                                "synonyms": [
+                                    "FIXED",
+                                    "NUMERIC",
+                                    "DEC"
+                                ]
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": "OK, 1 record retrieved in 5.198ms"
+                    },
+                    "totalRowCount": 1,
+                    "hasMoreRows": false,
+                    "currentPage": 0,
+                    "index": 0,
+                    "sql": "SELECT\n    COUNT(*) AS total_employees,\n    SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS employees_left,\n    SUM(CASE WHEN Attrition = 'No' THEN 1 ELSE 0 END) AS employees_stayed,\n    ROUND(\n        SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END)\n        * 100.0 / COUNT(*), 2\n    ) AS attrition_rate\nFROM attrition_status",
+                    "updatable": false,
+                    "fullTableName": ""
+                }
+            ]
+        },
+        {
+            "state": {
+                "start": 115,
+                "end": 115,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 116,
+                "end": 116,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 117,
+                "end": 129,
+                "language": "mysql",
+                "result": {
+                    "type": "resultIds",
+                    "list": [
+                        "c587578f-ed3a-4fee-bfca-bef1c909c588"
+                    ]
+                },
+                "currentHeight": 352,
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 397
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": [
+                {
+                    "tabId": "56729afd-d153-42a3-b408-ab876ff06ab5",
+                    "resultId": "c587578f-ed3a-4fee-bfca-bef1c909c588",
+                    "rows": [
+                        {
+                            "0": "Sales",
+                            "1": 446,
+                            "2": "92",
+                            "3": "20.63"
+                        },
+                        {
+                            "0": "Human Resources",
+                            "1": 63,
+                            "2": "12",
+                            "3": "19.05"
+                        },
+                        {
+                            "0": "Research & Development",
+                            "1": 961,
+                            "2": "133",
+                            "3": "13.84"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "title": "Department",
+                            "field": "0",
+                            "dataType": {
+                                "type": 17,
+                                "characterMaximumLength": 65535,
+                                "flags": [
+                                    "BINARY",
+                                    "ASCII",
+                                    "UNICODE"
+                                ],
+                                "needsQuotes": true,
+                                "parameterFormatType": "OneOrZero"
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        },
+                        {
+                            "title": "total_employees",
+                            "field": "1",
+                            "dataType": {
+                                "type": 4,
+                                "flags": [
+                                    "SIGNED",
+                                    "ZEROFILL"
+                                ],
+                                "numericPrecision": 10,
+                                "parameterFormatType": "OneOrZero",
+                                "synonyms": [
+                                    "INTEGER",
+                                    "INT4"
+                                ]
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        },
+                        {
+                            "title": "employees_left",
+                            "field": "2",
+                            "dataType": {
+                                "type": 10,
+                                "flags": [
+                                    "UNSIGNED",
+                                    "ZEROFILL"
+                                ],
+                                "numericPrecision": 65,
+                                "numericScale": 30,
+                                "parameterFormatType": "TwoOrOneOrZero",
+                                "synonyms": [
+                                    "FIXED",
+                                    "NUMERIC",
+                                    "DEC"
+                                ]
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        },
+                        {
+                            "title": "attrition_rate",
+                            "field": "3",
+                            "dataType": {
+                                "type": 10,
+                                "flags": [
+                                    "UNSIGNED",
+                                    "ZEROFILL"
+                                ],
+                                "numericPrecision": 65,
+                                "numericScale": 30,
+                                "parameterFormatType": "TwoOrOneOrZero",
+                                "synonyms": [
+                                    "FIXED",
+                                    "NUMERIC",
+                                    "DEC"
+                                ]
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": "OK, 3 records retrieved in 6.06ms"
+                    },
+                    "totalRowCount": 3,
+                    "hasMoreRows": false,
+                    "currentPage": 0,
+                    "index": 0,
+                    "sql": "SELECT\n    j.Department,\n    COUNT(*) AS total_employees,\n    SUM(CASE WHEN a.Attrition = 'Yes' THEN 1 ELSE 0 END) AS employees_left,\n    ROUND(\n        SUM(CASE WHEN a.Attrition = 'Yes' THEN 1 ELSE 0 END)\n        * 100.0 / COUNT(*), 2\n    ) AS attrition_rate\nFROM job_details j\nJOIN attrition_status a\n    ON j.EmployeeNumber = a.EmployeeNumber\nGROUP BY j.Department\nORDER BY attrition_rate DESC",
+                    "updatable": false,
+                    "fullTableName": ""
+                }
+            ]
+        },
+        {
+            "state": {
+                "start": 130,
+                "end": 157,
+                "language": "mysql",
+                "result": {
+                    "type": "resultIds",
+                    "list": [
+                        "46bdf72c-111a-4ce4-f62c-1fee9cd960eb"
+                    ]
+                },
+                "currentHeight": 352,
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 515
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": [
+                {
+                    "tabId": "56729afd-d153-42a3-b408-ab876ff06ab5",
+                    "resultId": "46bdf72c-111a-4ce4-f62c-1fee9cd960eb",
+                    "rows": [
+                        {
+                            "0": "Yes",
+                            "1": 416,
+                            "2": "127",
+                            "3": "30.53"
+                        },
+                        {
+                            "0": "No",
+                            "1": 1054,
+                            "2": "110",
+                            "3": "10.44"
+                        }
+                    ],
+                    "columns": [
+                        {
+                            "title": "OverTime",
+                            "field": "0",
+                            "dataType": {
+                                "type": 17,
+                                "characterMaximumLength": 65535,
+                                "flags": [
+                                    "BINARY",
+                                    "ASCII",
+                                    "UNICODE"
+                                ],
+                                "needsQuotes": true,
+                                "parameterFormatType": "OneOrZero"
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        },
+                        {
+                            "title": "total_employees",
+                            "field": "1",
+                            "dataType": {
+                                "type": 4,
+                                "flags": [
+                                    "SIGNED",
+                                    "ZEROFILL"
+                                ],
+                                "numericPrecision": 10,
+                                "parameterFormatType": "OneOrZero",
+                                "synonyms": [
+                                    "INTEGER",
+                                    "INT4"
+                                ]
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        },
+                        {
+                            "title": "employees_left",
+                            "field": "2",
+                            "dataType": {
+                                "type": 10,
+                                "flags": [
+                                    "UNSIGNED",
+                                    "ZEROFILL"
+                                ],
+                                "numericPrecision": 65,
+                                "numericScale": 30,
+                                "parameterFormatType": "TwoOrOneOrZero",
+                                "synonyms": [
+                                    "FIXED",
+                                    "NUMERIC",
+                                    "DEC"
+                                ]
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        },
+                        {
+                            "title": "attrition_rate",
+                            "field": "3",
+                            "dataType": {
+                                "type": 10,
+                                "flags": [
+                                    "UNSIGNED",
+                                    "ZEROFILL"
+                                ],
+                                "numericPrecision": 65,
+                                "numericScale": 30,
+                                "parameterFormatType": "TwoOrOneOrZero",
+                                "synonyms": [
+                                    "FIXED",
+                                    "NUMERIC",
+                                    "DEC"
+                                ]
+                            },
+                            "inPK": false,
+                            "nullable": false,
+                            "autoIncrement": false
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": "OK, 2 records retrieved in 4.503ms"
+                    },
+                    "totalRowCount": 2,
+                    "hasMoreRows": false,
+                    "currentPage": 0,
+                    "index": 0,
+                    "sql": "SELECT\n    w.OverTime,\n    COUNT(*) AS total_employees,\n\n    SUM(\n        CASE\n            WHEN a.Attrition = 'Yes' THEN 1\n            ELSE 0\n        END\n    ) AS employees_left,\n\n    ROUND(\n        SUM(\n            CASE\n                WHEN a.Attrition = 'Yes' THEN 1\n                ELSE 0\n            END\n        ) * 100.0 / COUNT(*),\n        2\n    ) AS attrition_rate\n\nFROM work_environment w\n\nJOIN attrition_status a\n    ON w.EmployeeNumber = a.EmployeeNumber\n\nGROUP BY w.OverTime\nORDER BY attrition_rate DESC",
+                    "updatable": false,
+                    "fullTableName": ""
+                }
+            ]
+        },
+        {
+            "state": {
+                "start": 158,
+                "end": 158,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 159,
+                "end": 171,
+                "language": "mysql",
+                "result": {
+                    "type": "text",
+                    "text": [
+                        {
+                            "type": 3,
+                            "content": "sql> SELECT\n    w.OverTime,\n    COUNT(*) AS total_employees,\n    SUM(a.Attrition = 'Yes') AS employees_left,\n    ROUND(\n        SUM(a.Attrition = 'Yes') * 100.0 / COUNT(*),\n        2\n    ) AS attrition_rate\nFROM work_environment w\nJOIN attrition_status a\n    ON w.EmployeeNumber = a.EmployeeNumber\nGROUP BY w.OverTime\nORDER BY attrition_rate DESC LIMIT 0, 1001;\n+----------+-----------------+----------------+----------------+\n| OverTime | total_employees | employees_left | attrition_rate |\n+----------+-----------------+----------------+----------------+\n| Yes      |             416 |            127 |          30.53 |\n| No       |            1054 |            110 |          10.44 |\n+----------+-----------------+----------------+----------------+\nOK, 2 records retrieved in 4.335ms\n"
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": "OK, 2 records retrieved in 4.335ms"
+                    }
+                },
+                "currentHeight": 352,
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 342
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 172,
+                "end": 181,
+                "language": "mysql",
+                "result": {
+                    "type": "text",
+                    "text": [
+                        {
+                            "type": 3,
+                            "content": "sql> SELECT \na.Attrition,\nCOUNT(*) AS totle_employees,\nROUND(AVG(j.MonthlyIncome), 2) AS average_income,\nMIN(j.MonthlyIncome) AS minimum_income,\nMAX(j.MonthlyIncome) AS maximun_income\nFrom job_details j\nJOIN attrition_status a \nON j.EmployeeNumber = a.EmployeeNumber\nGROUP BY a.Attrition LIMIT 0, 1001;\n+-----------+-----------------+----------------+----------------+----------------+\n| Attrition | totle_employees | average_income | minimum_income | maximun_income |\n+-----------+-----------------+----------------+----------------+----------------+\n| Yes       |             237 |        4787.09 |           1009 |          19859 |\n| No        |            1233 |        6832.74 |           1051 |          19999 |\n+-----------+-----------------+----------------+----------------+----------------+\nOK, 2 records retrieved in 2.672ms\n"
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": "OK, 2 records retrieved in 2.672ms"
+                    }
+                },
+                "currentHeight": 320.796875,
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 283
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 182,
+                "end": 182,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 183,
+                "end": 211,
+                "language": "mysql",
+                "result": {
+                    "type": "text",
+                    "text": [
+                        {
+                            "type": 3,
+                            "content": "sql> SELECT\n    j.JobRole,\n    COUNT(*) AS total_employees,\n\n    SUM(\n        CASE\n            WHEN a.Attrition = 'Yes' THEN 1\n            ELSE 0\n        END\n    ) AS employees_left,\n\n    ROUND(\n        SUM(\n            CASE\n                WHEN a.Attrition = 'Yes' THEN 1\n                ELSE 0\n            END\n        ) * 100.0 / COUNT(*),\n        2\n    ) AS attrition_rate\n\nFROM job_details j\n\nJOIN attrition_status a\n    ON j.EmployeeNumber = a.EmployeeNumber\n\nGROUP BY j.JobRole\n\nORDER BY attrition_rate DESC LIMIT 0, 1001;\n+---------------------------+-----------------+----------------+----------------+\n| JobRole                   | total_employees | employees_left | attrition_rate |\n+---------------------------+-----------------+----------------+----------------+\n| Sales Representative      |              83 |             33 |          39.76 |\n| Laboratory Technician     |             259 |             62 |          23.94 |\n| Human Resources           |              52 |             12 |          23.08 |\n| Sales Executive           |             326 |             57 |          17.48 |\n| Research Scientist        |             292 |             47 |          16.10 |\n| Manufacturing Director    |             145 |             10 |           6.90 |\n| Healthcare Representative |             131 |              9 |           6.87 |\n| Manager                   |             102 |              5 |           4.90 |\n| Research Director         |              80 |              2 |           2.50 |\n+---------------------------+-----------------+----------------+----------------+\nOK, 9 records retrieved in 10.205ms\n"
+                        }
+                    ],
+                    "executionInfo": {
+                        "text": "OK, 9 records retrieved in 10.205ms"
+                    }
+                },
+                "currentHeight": 352,
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 509
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 212,
+                "end": 212,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 213,
+                "end": 218,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 132
+                        },
+                        "contentStart": 0,
+                        "state": 3
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 219,
+                "end": 219,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 3
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 220,
+                "end": 220,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 221,
+                "end": 221,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 222,
+                "end": 222,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 223,
+                "end": 223,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 224,
+                "end": 224,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 225,
+                "end": 225,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 226,
+                "end": 226,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 227,
+                "end": 227,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 228,
+                "end": 228,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 229,
+                "end": 229,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 230,
+                "end": 230,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 231,
+                "end": 231,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 232,
+                "end": 232,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 233,
+                "end": 233,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        },
+        {
+            "state": {
+                "start": 234,
+                "end": 234,
+                "language": "mysql",
+                "currentSet": 1,
+                "statements": [
+                    {
+                        "delimiter": ";",
+                        "span": {
+                            "start": 0,
+                            "length": 0
+                        },
+                        "contentStart": 0,
+                        "state": 0
+                    }
+                ]
+            },
+            "data": []
+        }
+    ]
+}
